@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>আয়-ব্যয় হিসাব | Income & Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --income: #15803d;
+      --income-bg: #dcfce7;
+      --expense: #b91c1c;
+      --expense-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      min-height: 100vh;
+    }
+
+    body.lang-en {
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #ffffff;
+      padding: 16px 18px 22px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .app-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .app-title {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .app-subtitle {
+      font-size: 12px;
+      opacity: 0.88;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+    }
+
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 6px 10px;
+    }
+
+    .month-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .month-label {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .summary-card.balance-card {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #ffffff, #f0fdfa);
+      border-color: #99f6e4;
+    }
+
+    .summary-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .summary-value {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .val-income {
+      color: var(--income);
+    }
+
+    .val-expense {
+      color: var(--expense);
+    }
+
+    .val-balance {
+      color: var(--primary-dark);
+      font-size: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .type-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .type-option {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .type-option.active-expense {
+      background: var(--expense-bg);
+      border-color: #f87171;
+      color: var(--expense);
+    }
+
+    .type-option.active-income {
+      background: var(--income-bg);
+      border-color: #4ade80;
+      color: var(--income);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .inline-add-btn {
+      border: none;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.25);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-secondary {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger-soft {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: var(--expense);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .tx-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    .tx-cat {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .tx-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .tx-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .tx-amount.income {
+      color: var(--income);
+    }
+
+    .tx-amount.expense {
+      color: var(--expense);
+    }
+
+    .tx-date {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tx-actions {
+      margin-top: 4px;
+    }
+
+    .breakdown-row {
+      margin-bottom: 12px;
+    }
+
+    .breakdown-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+
+    .cat-manage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      margin-bottom: 8px;
+    }
+
+    .badge-custom {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px 8px;
+      z-index: 30;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .nav-btn span.nav-ico {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="app-title-wrap">
+        <div class="app-logo">💼</div>
+        <div>
+          <div class="app-title" id="ui-app-title">আয়-ব্যয় হিসাব</div>
+          <div class="app-subtitle" id="ui-app-subtitle">ব্যক্তিগত অফলাইন হিসাব খাতা</div>
+        </div>
+      </div>
+
+      <div class="lang-toggle" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-btn active" id="btn-lang-bn" onclick="setLanguage('bn')">বাং</button>
+        <button type="button" class="lang-btn" id="btn-lang-en" onclick="setLanguage('en')">EN</button>
+      </div>
+    </div>
+
+    <div class="month-bar">
+      <button type="button" class="month-btn" onclick="changeMonth(-1)" aria-label="Previous Month">‹</button>
+      <div class="month-label" id="month-label">নভেম্বর ২০২৬</div>
+      <button type="button" class="month-btn" onclick="changeMonth(1)" aria-label="Next Month">›</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: OVERVIEW & ADD -->
+    <section id="tab-overview">
+      <div class="summary-grid">
+        <div class="summary-card balance-card">
+          <div class="summary-label">
+            <span id="ui-lbl-balance">বর্তমান স্থিতি (Balance)</span>
+            <span>💰</span>
+          </div>
+          <div class="summary-value val-balance" id="val-balance">৳০</div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-label">
+            <span id="ui-lbl-income">মোট আয়</span>
+            <span>📈</span>
+          </div>
+          <div class="summary-value val-income" id="val-income">৳০</div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-label">
+            <span id="ui-lbl-expense">মোট ব্যয়</span>
+            <span>📉</span>
+          </div>
+          <div class="summary-value val-expense" id="val-expense">৳০</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="ui-add-title">নতুন হিসাব যোগ করুন</span>
+        </div>
+
+        <div class="type-switch">
+          <button type="button" class="type-option active-expense" id="type-expense-btn" onclick="setTxType('expense')">
+            <span id="ui-btn-expense">➖ ব্যয়</span>
+          </button>
+          <button type="button" class="type-option" id="type-income-btn" onclick="setTxType('income')">
+            <span id="ui-btn-income">➕ আয়</span>
+          </button>
+        </div>
+
+        <form id="tx-form" onsubmit="handleAddTx(event)">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="tx-amount" id="ui-lbl-amount">পরিমাণ (৳)</label>
+              <input type="number" id="tx-amount" step="any" min="0.01" placeholder="0" required />
+            </div>
+            <div class="form-group">
+              <label for="tx-date" id="ui-lbl-date">তারিখ</label>
+              <input type="date" id="tx-date" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="tx-category" id="ui-lbl-category">ক্যাটাগরি</label>
+              <button type="button" class="inline-add-btn" id="ui-inline-add-cat" onclick="openCategoryModal()">+ নতুন</button>
+            </div>
+            <select id="tx-category" required></select>
+          </div>
+
+          <div class="form-group">
+            <label for="tx-note" id="ui-lbl-note">বিবরণ / নোট (ঐচ্ছিক)</label>
+            <input type="text" id="tx-note" placeholder="যেমন: বাজার, রিকশা ভাড়া, বেতন..." />
+          </div>
+
+          <button type="submit" class="btn-primary" id="ui-btn-save-tx">হিসাব সংরক্ষণ করুন</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="ui-recent-title">এই মাসের লেনদেন</span>
+        </div>
+
+        <div class="filter-pills">
+          <button type="button" class="pill active" id="filter-all" onclick="setFilter('all')">সব</button>
+          <button type="button" class="pill" id="filter-expense" onclick="setFilter('expense')">ব্যয়</button>
+          <button type="button" class="pill" id="filter-income" onclick="setFilter('income')">আয়</button>
+        </div>
+
+        <div class="tx-list" id="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CATEGORY BREAKDOWN -->
+    <section id="tab-stats" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="ui-stats-expense-title">খাতভিত্তিক ব্যয়ের হিসাব</span>
+        </div>
+        <div id="expense-breakdown"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="ui-stats-income-title">খাতভিত্তিক আয়ের হিসাব</span>
+        </div>
+        <div id="income-breakdown"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MANAGE CATEGORIES -->
+    <section id="tab-categories" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="ui-cat-add-card-title">নতুন ক্যাটাগরি তৈরি করুন</span>
+        </div>
+        <form onsubmit="handleCreateCategory(event)">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="new-cat-type" id="ui-new-cat-type-lbl">ধরন</label>
+              <select id="new-cat-type">
+                <option value="expense" id="opt-cat-exp">ব্যয় (Expense)</option>
+                <option value="income" id="opt-cat-inc">আয় (Income)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="new-cat-icon" id="ui-new-cat-icon-lbl">আইকন (Emoji)</label>
+              <input type="text" id="new-cat-icon" value="📌" maxlength="4" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="new-cat-name-bn" id="ui-new-cat-bn-lbl">ক্যাটাগরির নাম (বাংলা)</label>
+            <input type="text" id="new-cat-name-bn" placeholder="যেমন: চিকিৎসা বা গিফট" required />
+          </div>
+
+          <div class="form-group">
+            <label for="new-cat-name-en" id="ui-new-cat-en-lbl">Category Name (English - Optional)</label>
+            <input type="text" id="new-cat-name-en" placeholder="e.g. Healthcare or Gift" />
+          </div>
+
+          <button type="submit" class="btn-primary" id="ui-btn-add-cat">ক্যাটাগরি যোগ করুন</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="ui-cat-list-title">সকল ক্যাটাগরি</span>
+        </div>
+        <div id="category-manage-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BACKUP & RESTORE -->
+    <section id="tab-backup" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="ui-backup-title">ডেটা ব্যাকআপ ও এক্সপোর্ট</span>
+        </div>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.5;" id="ui-backup-desc">
+          আপনার সব হিসাব ও ক্যাটাগরি ফোনের ব্রাউজারে সেভ থাকে। নিয়মিত JSON বা CSV ফাইল ডাউনলোড করে নিরাপদে রাখুন।
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button type="button" class="btn-primary" onclick="exportJSON()" id="ui-btn-export-json">⬇️ JSON ব্যাকআপ ডাউনলোড</button>
+          <button type="button" class="btn-secondary" onclick="exportCSV()" id="ui-btn-export-csv">📊 CSV / Excel ফাইল ডাউনলোড</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="ui-restore-title">JSON ব্যাকআপ থেকে রিস্টোর</span>
+        </div>
+        <div class="form-group">
+          <input type="file" id="restore-file-input" accept=".json,application/json" onchange="handleRestoreJSON(event)" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" id="nav-overview" onclick="switchTab('overview')">
+      <span class="nav-ico">🏠</span>
+      <span id="ui-nav-overview">হিসাব</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-stats" onclick="switchTab('stats')">
+      <span class="nav-ico">📊</span>
+      <span id="ui-nav-stats">রিপোর্ট</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-categories" onclick="switchTab('categories')">
+      <span class="nav-ico">🏷️</span>
+      <span id="ui-nav-categories">ক্যাটাগরি</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-backup" onclick="switchTab('backup')">
+      <span class="nav-ico">💾</span>
+      <span id="ui-nav-backup">ব্যাকআপ</span>
+    </button>
+  </nav>
+
+  <!-- Quick Category Modal -->
+  <div class="modal-backdrop" id="cat-modal" onclick="closeCategoryModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="card-title">
+        <span id="ui-modal-cat-title">নতুন ক্যাটাগরি যোগ করুন</span>
+        <button type="button" class="btn-secondary" style="padding: 4px 10px;" onclick="closeCategoryModal()">✕</button>
+      </div>
+      <form onsubmit="handleQuickCategory(event)">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="quick-cat-icon" id="ui-quick-icon-lbl">আইকন</label>
+            <input type="text" id="quick-cat-icon" value="✨" maxlength="4" required />
+          </div>
+          <div class="form-group">
+            <label for="quick-cat-bn" id="ui-quick-bn-lbl">নাম (বাংলা)</label>
+            <input type="text" id="quick-cat-bn" placeholder="নতুন খাত" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="quick-cat-en" id="ui-quick-en-lbl">Name (English)</label>
+          <input type="text" id="quick-cat-en" placeholder="New Category" />
+        </div>
+        <button type="submit" class="btn-primary" id="ui-quick-save-btn">যোগ ও নির্বাচন করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'hisab_khata_v1';
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'groceries', type: 'expense', icon: '🛒', bn: 'বাজার ও মুদি', en: 'Groceries & Market', custom: false },
+      { id: 'transport', type: 'expense', icon: '🛺', bn: 'যাতায়াত ও ভাড়া', en: 'Transport & Fare', custom: false },
+      { id: 'food', type: 'expense', icon: '🍽️', bn: 'খাবার ও কফি', en: 'Food & Coffee', custom: false },
+      { id: 'bills', type: 'expense', icon: '💡', bn: 'বিল ও ইউটিলিটি', en: 'Bills & Utilities', custom: false },
+      { id: 'education', type: 'expense', icon: '📚', bn: 'সন্তানের পড়াশোনা', en: 'Education', custom: false },
+      { id: 'health', type: 'expense', icon: '🩺', bn: 'স্বাস্থ্য ও ওষুধ', en: 'Health & Medicine', custom: false },
+      { id: 'shopping', type: 'expense', icon: '🛍️', bn: 'কেনাকাটা', en: 'Shopping', custom: false },
+      { id: 'other_exp', type: 'expense', icon: '📦', bn: 'অন্যান্য খরচ', en: 'Other Expense', custom: false },
+      { id: 'salary', type: 'income', icon: '💵', bn: 'বেতন / সম্মানী', en: 'Salary / Honorarium', custom: false },
+      { id: 'business', type: 'income', icon: '🏦', bn: 'ব্যবসা / বিনিয়োগ', en: 'Business / Return', custom: false },
+      { id: 'other_inc', type: 'income', icon: '🎁', bn: 'অন্যান্য আয়', en: 'Other Income', custom: false }
+    ];
+
+    const I18N = {
+      bn: {
+        appTitle: 'আয়-ব্যয় হিসাব',
+        appSubtitle: 'ব্যক্তিগত অফলাইন হিসাব খাতা',
+        balance: 'বর্তমান স্থিতি (Balance)',
+        income: 'মোট আয়',
+        expense: 'মোট ব্যয়',
+        addTitle: 'নতুন হিসাব যোগ করুন',
+        btnExpense: '➖ ব্যয়',
+        btnIncome: '➕ আয়',
+        lblAmount: 'পরিমাণ (৳)',
+        lblDate: 'তারিখ',
+        lblCategory: 'ক্যাটাগরি',
+        inlineAddCat: '+ নতুন',
+        lblNote: 'বিবরণ / নোট (ঐচ্ছিক)',
+        notePlaceholder: 'যেমন: বাজার, রিকশা ভাড়া, বেতন...',
+        btnSaveTx: 'হিসাব সংরক্ষণ করুন',
+        recentTitle: 'এই মাসের লেনদেন',
+        filterAll: 'সব',
+        filterExpense: 'ব্যয়',
+        filterIncome: 'আয়',
+        statsExpenseTitle: 'খাতভিত্তিক ব্যয়ের হিসাব',
+        statsIncomeTitle: 'খাতভিত্তিক আয়ের হিসাব',
+        catAddCardTitle: 'নতুন ক্যাটাগরি তৈরি করুন',
+        newCatTypeLbl: 'ধরন',
+        optCatExp: 'ব্যয় (Expense)',
+        optCatInc: 'আয় (Income)',
+        newCatIconLbl: 'আইকন (Emoji)',
+        newCatBnLbl: 'ক্যাটাগরির নাম (বাংলা)',
+        newCatBnPh: 'যেমন: চিকিৎসা বা গিফট',
+        newCatEnLbl: 'Category Name (English - Optional)',
+        newCatEnPh: 'e.g. Healthcare or Gift',
+        btnAddCat: 'ক্যাটাগরি যোগ করুন',
+        catListTitle: 'সকল ক্যাটাগরি',
+        backupTitle: 'ডেটা ব্যাকআপ ও এক্সপোর্ট',
+        backupDesc: 'আপনার সব হিসাব ও ক্যাটাগরি ফোনের ব্রাউজারে সেভ থাকে। নিয়মিত JSON বা CSV ফাইল ডাউনলোড করে নিরাপদে রাখুন।',
+        btnExportJson: '⬇️ JSON ব্যাকআপ ডাউনলোড',
+        btnExportCsv: '📊 CSV / Excel ফাইল ডাউনলোড',
+        restoreTitle: 'JSON ব্যাকআপ থেকে রিস্টোর',
+        navOverview: 'হিসাব',
+        navStats: 'রিপোর্ট',
+        navCategories: 'ক্যাটাগরি',
+        navBackup: 'ব্যাকআপ',
+        modalCatTitle: 'নতুন ক্যাটাগরি যোগ করুন',
+        quickIconLbl: 'আইকন',
+        quickBnLbl: 'নাম (বাংলা)',
+        quickEnLbl: 'Name (English)',
+        quickSaveBtn: 'যোগ ও নির্বাচন করুন',
+        emptyTx: 'এই মাসে কোনো লেনদেন নেই।',
+        emptyStats: 'এই মাসে কোনো তথ্য পাওয়া যায়নি।',
+        customBadge: 'কাস্টম',
+        deleteBtn: 'মুছুন',
+        savedTxToast: 'হিসাব সংরক্ষণ করা হয়েছে',
+        deletedTxToast: 'লেনদেন মুছে ফেলা হয়েছে',
+        addedCatToast: 'নতুন ক্যাটাগরি যুক্ত হয়েছে',
+        deletedCatToast: 'ক্যাটাগরি মুছে ফেলা হয়েছে',
+        restoredToast: 'ব্যাকআপ সফলভাবে রিস্টোর হয়েছে',
+        invalidJsonToast: 'সঠিক JSON ব্যাকআপ ফাইল নির্বাচন করুন',
+        confirmDeleteTx: 'এই লেনদেনটি কি মুছে ফেলতে চান?',
+        confirmDeleteCat: 'এই ক্যাটাগরিটি কি মুছে ফেলতে চান?',
+        currency: '৳',
+        months: ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর']
+      },
+      en: {
+        appTitle: 'Income & Expense',
+        appSubtitle: 'Personal Offline Ledger',
+        balance: 'Current Balance',
+        income: 'Total Income',
+        expense: 'Total Expense',
+        addTitle: 'Add New Transaction',
+        btnExpense: '➖ Expense',
+        btnIncome: '➕ Income',
+        lblAmount: 'Amount (৳)',
+        lblDate: 'Date',
+        lblCategory: 'Category',
+        inlineAddCat: '+ New',
+        lblNote: 'Note / Description (Optional)',
+        notePlaceholder: 'e.g. Groceries, rickshaw fare, salary...',
+        btnSaveTx: 'Save Transaction',
+        recentTitle: 'Transactions This Month',
+        filterAll: 'All',
+        filterExpense: 'Expense',
+        filterIncome: 'Income',
+        statsExpenseTitle: 'Expense by Category',
+        statsIncomeTitle: 'Income by Category',
+        catAddCardTitle: 'Create New Category',
+        newCatTypeLbl: 'Type',
+        optCatExp: 'Expense',
+        optCatInc: 'Income',
+        newCatIconLbl: 'Icon (Emoji)',
+        newCatBnLbl: 'Category Name (Bangla)',
+        newCatBnPh: 'e.g. চিকিৎসা বা গিফট',
+        newCatEnLbl: 'Category Name (English)',
+        newCatEnPh: 'e.g. Healthcare or Gift',
+        btnAddCat: 'Add Category',
+        catListTitle: 'All Categories',
+        backupTitle: 'Backup & Export Data',
+        backupDesc: 'All transactions and categories are saved locally in your browser. Download JSON or CSV files regularly for safety.',
+        btnExportJson: '⬇️ Download JSON Backup',
+        btnExportCsv: '📊 Download CSV / Excel File',
+        restoreTitle: 'Restore from JSON Backup',
+        navOverview: 'Ledger',
+        navStats: 'Reports',
+        navCategories: 'Categories',
+        navBackup: 'Backup',
+        modalCatTitle: 'Add New Category',
+        quickIconLbl: 'Icon',
+        quickBnLbl: 'Name (Bangla)',
+        quickEnLbl: 'Name (English)',
+        quickSaveBtn: 'Add & Select',
+        emptyTx: 'No transactions recorded for this month.',
+        emptyStats: 'No data available for this month.',
+        customBadge: 'Custom',
+        deleteBtn: 'Delete',
+        savedTxToast: 'Transaction saved',
+        deletedTxToast: 'Transaction deleted',
+        addedCatToast: 'New category added',
+        deletedCatToast: 'Category deleted',
+        restoredToast: 'Backup restored successfully',
+        invalidJsonToast: 'Please select a valid JSON backup file',
+        confirmDeleteTx: 'Delete this transaction?',
+        confirmDeleteCat: 'Delete this category?',
+        currency: '৳',
+        months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+      }
+    };
+
+    function getDefaultMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getTodayDateStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            lang: parsed.lang === 'en' ? 'en' : 'bn',
+            categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : DEFAULT_CATEGORIES.slice(),
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+          };
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      return {
+        lang: 'bn',
+        categories: DEFAULT_CATEGORIES.slice(),
+        transactions: []
+      };
+    }
+
+    let state = loadState();
+    let currentMonth = getDefaultMonthKey();
+    let currentTxType = 'expense';
+    let currentFilter = 'all';
+    let currentTab = 'overview';
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toLocalizedDigits(numStr, lang) {
+      const str = String(numStr);
+      if (lang !== 'bn') return str;
+      const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      return str.replace(/\d/g, d => bnDigits[Number(d)]);
+    }
+
+    function formatMoney(amount) {
+      const lang = state.lang;
+      const absVal = Math.abs(Number(amount) || 0);
+      const formatted = absVal.toLocaleString(lang === 'bn' ? 'en-US' : 'en-US', {
+        maximumFractionDigits: 2
+      });
+      const sign = Number(amount) < 0 ? '-' : '';
+      return `${sign}৳${toLocalizedDigits(formatted, lang)}`;
+    }
+
+    function getCategoryLabel(cat) {
+      if (!cat) return '';
+      if (state.lang === 'bn') {
+        return cat.bn || cat.en || '';
+      }
+      return cat.en || cat.bn || '';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang === 'en' ? 'en' : 'bn';
+      saveState();
+      applyI18n();
+      renderAll();
+    }
+
+    function applyI18n() {
+      const t = I18N[state.lang];
+      document.body.classList.toggle('lang-en', state.lang === 'en');
+      document.getElementById('btn-lang-bn').classList.toggle('active', state.lang === 'bn');
+      document.getElementById('btn-lang-en').classList.toggle('active', state.lang === 'en');
+
+      document.getElementById('ui-app-title').textContent = t.appTitle;
+      document.getElementById('ui-app-subtitle').textContent = t.appSubtitle;
+      document.getElementById('ui-lbl-balance').textContent = t.balance;
+      document.getElementById('ui-lbl-income').textContent = t.income;
+      document.getElementById('ui-lbl-expense').textContent = t.expense;
+      document.getElementById('ui-add-title').textContent = t.addTitle;
+      document.getElementById('ui-btn-expense').textContent = t.btnExpense;
+      document.getElementById('ui-btn-income').textContent = t.btnIncome;
+      document.getElementById('ui-lbl-amount').textContent = t.lblAmount;
+      document.getElementById('ui-lbl-date').textContent = t.lblDate;
+      document.getElementById('ui-lbl-category').textContent = t.lblCategory;
+      document.getElementById('ui-inline-add-cat').textContent = t.inlineAddCat;
+      document.getElementById('ui-lbl-note').textContent = t.lblNote;
+      document.getElementById('tx-note').placeholder = t.notePlaceholder;
+      document.getElementById('ui-btn-save-tx').textContent = t.btnSaveTx;
+      document.getElementById('ui-recent-title').textContent = t.recentTitle;
+      document.getElementById('filter-all').textContent = t.filterAll;
+      document.getElementById('filter-expense').textContent = t.filterExpense;
+      document.getElementById('filter-income').textContent = t.filterIncome;
+      document.getElementById('ui-stats-expense-title').textContent = t.statsExpenseTitle;
+      document.getElementById('ui-stats-income-title').textContent = t.statsIncomeTitle;
+      document.getElementById('ui-cat-add-card-title').textContent = t.catAddCardTitle;
+      document.getElementById('ui-new-cat-type-lbl').textContent = t.newCatTypeLbl;
+      document.getElementById('opt-cat-exp').textContent = t.optCatExp;
+      document.getElementById('opt-cat-inc').textContent = t.optCatInc;
+      document.getElementById('ui-new-cat-icon-lbl').textContent = t.newCatIconLbl;
+      document.getElementById('ui-new-cat-bn-lbl').textContent = t.newCatBnLbl;
+      document.getElementById('new-cat-name-bn').placeholder = t.newCatBnPh;
+      document.getElementById('ui-new-cat-en-lbl').textContent = t.newCatEnLbl;
+      document.getElementById('new-cat-name-en').placeholder = t.newCatEnPh;
+      document.getElementById('ui-btn-add-cat').textContent = t.btnAddCat;
+      document.getElementById('ui-cat-list-title').textContent = t.catListTitle;
+      document.getElementById('ui-backup-title').textContent = t.backupTitle;
+      document.getElementById('ui-backup-desc').textContent = t.backupDesc;
+      document.getElementById('ui-btn-export-json').textContent = t.btnExportJson;
+      document.getElementById('ui-btn-export-csv').textContent = t.btnExportCsv;
+      document.getElementById('ui-restore-title').textContent = t.restoreTitle;
+      document.getElementById('ui-nav-overview').textContent = t.navOverview;
+      document.getElementById('ui-nav-stats').textContent = t.navStats;
+      document.getElementById('ui-nav-categories').textContent = t.navCategories;
+      document.getElementById('ui-nav-backup').textContent = t.navBackup;
+      document.getElementById('ui-modal-cat-title').textContent = t.modalCatTitle;
+      document.getElementById('ui-quick-icon-lbl').textContent = t.quickIconLbl;
+      document.getElementById('ui-quick-bn-lbl').textContent = t.quickBnLbl;
+      document.getElementById('ui-quick-en-lbl').textContent = t.quickEnLbl;
+      document.getElementById('ui-quick-save-btn').textContent = t.quickSaveBtn;
+
+      const [yStr, mStr] = currentMonth.split('-');
+      const mIdx = Number(mStr) - 1;
+      const monthName = t.months[mIdx] || mStr;
+      document.getElementById('month-label').textContent = `${monthName} ${toLocalizedDigits(yStr, state.lang)}`;
+    }
+
+    function changeMonth(delta) {
+      const [y, m] = currentMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      currentMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      applyI18n();
+      renderAll();
+    }
+
+    function setTxType(type) {
+      currentTxType = type;
+      document.getElementById('type-expense-btn').classList.toggle('active-expense', type === 'expense');
+      document.getElementById('type-income-btn').classList.toggle('active-income', type === 'income');
+      populateCategorySelect();
+    }
+
+    function populateCategorySelect(selectIdValue = null) {
+      const sel = document.getElementById('tx-category');
+      const matching = state.categories.filter(c => c.type === currentTxType);
+      sel.innerHTML = matching.map(c => `<option value="${c.id}">${c.icon} ${getCategoryLabel(c)}</option>`).join('');
+      if (selectIdValue && matching.some(c => c.id === selectIdValue)) {
+        sel.value = selectIdValue;
+      }
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.getElementById('filter-all').classList.toggle('active', f === 'all');
+      document.getElementById('filter-expense').classList.toggle('active', f === 'expense');
+      document.getElementById('filter-income').classList.toggle('active', f === 'income');
+      renderTransactions();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['overview', 'stats', 'categories', 'backup'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+      });
+      if (tab === 'stats') renderBreakdowns();
+      if (tab === 'categories') renderCategoryManager();
+    }
+
+    function handleAddTx(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('tx-amount').value);
+      const date = document.getElementById('tx-date').value;
+      const categoryId = document.getElementById('tx-category').value;
+      const note = document.getElementById('tx-note').value.trim();
+
+      if (!amount || amount <= 0 || !date || !categoryId) return;
+
+      state.transactions.unshift({
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: currentTxType,
+        amount,
+        date,
+        categoryId,
+        note
+      });
+
+      saveState();
+      document.getElementById('tx-amount').value = '';
+      document.getElementById('tx-note').value = '';
+      const txMonth = date.slice(0, 7);
+      if (txMonth !== currentMonth) {
+        currentMonth = txMonth;
+        applyI18n();
+      }
+      renderAll();
+      showToast(I18N[state.lang].savedTxToast);
+    }
+
+    function deleteTx(id) {
+      if (!confirm(I18N[state.lang].confirmDeleteTx)) return;
+      state.transactions = state.transactions.filter(tx => tx.id !== id);
+      saveState();
+      renderAll();
+      showToast(I18N[state.lang].deletedTxToast);
+    }
+
+    function handleCreateCategory(e) {
+      e.preventDefault();
+      const type = document.getElementById('new-cat-type').value;
+      const icon = document.getElementById('new-cat-icon').value.trim() || '📌';
+      const bn = document.getElementById('new-cat-name-bn').value.trim();
+      const en = document.getElementById('new-cat-name-en').value.trim() || bn;
+      if (!bn) return;
+
+      const newCat = {
+        id: 'cat_' + Date.now(),
+        type,
+        icon,
+        bn,
+        en,
+        custom: true
+      };
+      state.categories.push(newCat);
+      saveState();
+
+      document.getElementById('new-cat-name-bn').value = '';
+      document.getElementById('new-cat-name-en').value = '';
+      populateCategorySelect();
+      renderCategoryManager();
+      showToast(I18N[state.lang].addedCatToast);
+    }
+
+    function openCategoryModal() {
+      document.getElementById('cat-modal').classList.add('open');
+      document.getElementById('quick-cat-bn').focus();
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('cat-modal').classList.remove('open');
+    }
+
+    function handleQuickCategory(e) {
+      e.preventDefault();
+      const icon = document.getElementById('quick-cat-icon').value.trim() || '✨';
+      const bn = document.getElementById('quick-cat-bn').value.trim();
+      const en = document.getElementById('quick-cat-en').value.trim() || bn;
+      if (!bn) return;
+
+      const newCat = {
+        id: 'cat_' + Date.now(),
+        type: currentTxType,
+        icon,
+        bn,
+        en,
+        custom: true
+      };
+      state.categories.push(newCat);
+      saveState();
+
+      document.getElementById('quick-cat-bn').value = '';
+      document.getElementById('quick-cat-en').value = '';
+      closeCategoryModal();
+      populateCategorySelect(newCat.id);
+      showToast(I18N[state.lang].addedCatToast);
+    }
+
+    function deleteCategory(id) {
+      if (!confirm(I18N[state.lang].confirmDeleteCat)) return;
+      state.categories = state.categories.filter(c => c.id !== id);
+      saveState();
+      populateCategorySelect();
+      renderCategoryManager();
+      showToast(I18N[state.lang].deletedCatToast);
+    }
+
+    function getMonthTransactions() {
+      return state.transactions.filter(tx => (tx.date || '').startsWith(currentMonth));
+    }
+
+    function renderSummary() {
+      const list = getMonthTransactions();
+      let income = 0;
+      let expense = 0;
+      for (const tx of list) {
+        if (tx.type === 'income') income += Number(tx.amount) || 0;
+        else expense += Number(tx.amount) || 0;
+      }
+      const balance = income - expense;
+
+      document.getElementById('val-income').textContent = formatMoney(income);
+      document.getElementById('val-expense').textContent = formatMoney(expense);
+      const balEl = document.getElementById('val-balance');
+      balEl.textContent = (balance < 0 ? '-' : '') + formatMoney(Math.abs(balance));
+      balEl.style.color = balance < 0 ? 'var(--expense)' : 'var(--primary-dark)';
+    }
+
+    function renderTransactions() {
+      const t = I18N[state.lang];
+      const container = document.getElementById('tx-list');
+      let list = getMonthTransactions();
+      if (currentFilter !== 'all') {
+        list = list.filter(tx => tx.type === currentFilter);
+      }
+      list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">${t.emptyTx}</div>`;
+        return;
+      }
+
+      const catMap = Object.fromEntries(state.categories.map(c => [c.id, c]));
+      container.innerHTML = list.map(tx => {
+        const cat = catMap[tx.categoryId] || { icon: '📌', bn: 'অন্যান্য', en: 'Other' };
+        const sign = tx.type === 'income' ? '+' : '-';
+        return `
+          <div class="tx-item">
+            <div class="tx-left">
+              <div class="tx-icon">${cat.icon}</div>
+              <div>
+                <div class="tx-cat">${getCategoryLabel(cat)}</div>
+                ${tx.note ? `<div class="tx-note">${escapeHtml(tx.note)}</div>` : ''}
+              </div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amount ${tx.type}">${sign}${formatMoney(tx.amount)}</div>
+              <div class="tx-date">${toLocalizedDigits(tx.date, state.lang)}</div>
+              <div class="tx-actions">
+                <button type="button" class="btn-danger-soft" onclick="deleteTx('${tx.id}')">${t.deleteBtn}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBreakdowns() {
+      const t = I18N[state.lang];
+      const list = getMonthTransactions();
+      const catMap = Object.fromEntries(state.categories.map(c => [c.id, c]));
+
+      ['expense', 'income'].forEach(type => {
+        const targetId = type === 'expense' ? 'expense-breakdown' : 'income-breakdown';
+        const el = document.getElementById(targetId);
+        const filtered = list.filter(tx => tx.type === type);
+        const total = filtered.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+
+        if (!filtered.length || total <= 0) {
+          el.innerHTML = `<div class="empty-state">${t.emptyStats}</div>`;
+          return;
+        }
+
+        const sums = {};
+        for (const item of filtered) {
+          sums[item.categoryId] = (sums[item.categoryId] || 0) + (Number(item.amount) || 0);
+        }
+
+        const sorted = Object.entries(sums).sort((a, b) => b[1] - a[1]);
+        el.innerHTML = sorted.map(([catId, amt]) => {
+          const cat = catMap[catId] || { icon: '📌', bn: 'অন্যান্য', en: 'Other' };
+          const pct = Math.round((amt / total) * 100);
+          return `
+            <div class="breakdown-row">
+              <div class="breakdown-head">
+                <span>${cat.icon} ${getCategoryLabel(cat)} (${toLocalizedDigits(pct, state.lang)}%)</span>
+                <span>${formatMoney(amt)}</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: ${pct}%; background: ${type === 'expense' ? '#dc2626' : '#16a34a'};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      });
+    }
+
+    function renderCategoryManager() {
+      const t = I18N[state.lang];
+      const container = document.getElementById('category-manage-list');
+      container.innerHTML = state.categories.map(cat => {
+        const typeBadge = cat.type === 'income' ? (state.lang === 'bn' ? 'আয়' : 'Income') : (state.lang === 'bn' ? 'ব্যয়' : 'Expense');
+        return `
+          <div class="cat-manage-item">
+            <div>
+              <span style="font-size: 18px; margin-right: 6px;">${cat.icon}</span>
+              <strong>${getCategoryLabel(cat)}</strong>
+              <span style="font-size: 12px; color: var(--muted); margin-left: 6px;">(${typeBadge})</span>
+              ${cat.custom ? `<span class="badge-custom">${t.customBadge}</span>` : ''}
+            </div>
+            ${cat.custom ? `<button type="button" class="btn-danger-soft" onclick="deleteCategory('${cat.id}')">${t.deleteBtn}</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      triggerDownload(blob, `hisab-backup-${getTodayDateStr()}.json`);
+    }
+
+    function exportCSV() {
+      const catMap = Object.fromEntries(state.categories.map(c => [c.id, c]));
+      const rows = [['Date', 'Type', 'Category (BN)', 'Category (EN)', 'Amount', 'Note']];
+      for (const tx of state.transactions) {
+        const cat = catMap[tx.categoryId] || { bn: '', en: '' };
+        rows.push([
+          tx.date || '',
+          tx.type || '',
+          cat.bn || '',
+          cat.en || '',
+          tx.amount || 0,
+          tx.note || ''
+        ]);
+      }
+      const csvContent = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('
+');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      triggerDownload(blob, `hisab-ledger-${getTodayDateStr()}.csv`);
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleRestoreJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const data = JSON.parse(evt.target.result);
+          if (!Array.isArray(data.transactions) || !Array.isArray(data.categories)) {
+            showToast(I18N[state.lang].invalidJsonToast);
+            return;
+          }
+          state = {
+            lang: data.lang === 'en' ? 'en' : 'bn',
+            categories: data.categories,
+            transactions: data.transactions
+          };
+          saveState();
+          applyI18n();
+          populateCategorySelect();
+          renderAll();
+          showToast(I18N[state.lang].restoredToast);
+        } catch (err) {
+          showToast(I18N[state.lang].invalidJsonToast);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderTransactions();
+      if (currentTab === 'stats') renderBreakdowns();
+      if (currentTab === 'categories') renderCategoryManager();
+    }
+
+    document.getElementById('tx-date').value = getTodayDateStr();
+    applyI18n();
+    populateCategorySelect();
+    renderAll();
+  </script>
+</body>
+</html>
